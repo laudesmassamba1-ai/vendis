@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🛍️ BoutiqueTech — Site de vente en ligne
 
-## Getting Started
+Une boutique e-commerce full-stack construite avec **Next.js (App Router)**, **TypeScript**, **Prisma** et **SQLite**, stylée avec **Tailwind CSS**.
 
-First, run the development server:
+## Fonctionnalités
+
+- 🏠 **Catalogue** avec filtres par catégorie
+- 📦 **Pages produit** détaillées (description, stock, prix)
+- 🛒 **Panier** persistant (localStorage) — ajout, suppression, quantités
+- 💳 **Tunnel de commande** avec validation côté serveur (Server Action) et enregistrement en base
+- 🎉 **Page de confirmation** de commande
+- 🔧 **Espace admin** (`/admin`) listant les commandes et le chiffre d'affaires
+- 🔌 **API REST** : `GET /api/products`
+
+## Stack technique
+
+| Couche       | Technologie                     |
+| ------------ | ------------------------------- |
+| Framework    | Next.js 16 (App Router, RSC)    |
+| Langage      | TypeScript                      |
+| Style        | Tailwind CSS v4                 |
+| Base données | SQLite via Prisma ORM           |
+| État panier  | `useSyncExternalStore` + localStorage |
+
+## Démarrage
 
 ```bash
+# 1. Installer les dépendances
+npm install
+
+# 2. Créer la base et appliquer les migrations
+npm run db:push   # ou: npx prisma migrate deploy
+
+# 3. Insérer les données de démo (10 produits)
+npm run db:seed
+
+# 4. Lancer le serveur de développement
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'application est disponible sur [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> La variable `DATABASE_URL` est définie dans `.env` (`file:./dev.db`). Un fichier `.env.example` est fourni.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts utiles
 
-## Learn More
+| Script             | Description                              |
+| ------------------ | ---------------------------------------- |
+| `npm run dev`      | Serveur de développement                 |
+| `npm run build`    | Build de production (génère Prisma + Next)|
+| `npm run start`    | Démarre le build de production           |
+| `npm run lint`     | Lint ESLint                              |
+| `npm run db:push`  | Synchronise le schéma Prisma → SQLite    |
+| `npm run db:seed`  | Insère les produits de démonstration     |
+| `npm run db:reset` | Réinitialise la base (⚠️ supprime tout)  |
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+prisma/
+  schema.prisma        # Modèles Product, Order, OrderItem
+  seed.ts              # Données de démo
+src/
+  app/
+    page.tsx           # Catalogue (home)
+    produit/[slug]/    # Page produit
+    panier/            # Panier
+    commande/          # Checkout + confirmation
+    admin/             # Tableau de bord commandes
+    api/products/      # API REST produits
+    actions.ts         # Server Action createOrder
+  components/          # Navbar, ProductCard, AddToCartButton
+  context/             # Hook useCart
+  lib/                 # prisma client, store panier, helpers
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Note sur le déploiement
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+SQLite convient parfaitement au développement local. Pour un déploiement sur une
+plateforme serverless (ex. Vercel), le système de fichiers est éphémère :
+remplacez SQLite par une base persistante (PostgreSQL, Turso/libSQL, etc.) en
+adaptant le `datasource` dans `prisma/schema.prisma`.
